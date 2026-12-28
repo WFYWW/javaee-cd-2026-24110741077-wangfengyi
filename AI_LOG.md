@@ -18,6 +18,7 @@
 - AI 仅用于个人项目开发（自实验四起）；实验二、实验三为纯手工编码，无 AI 辅助（见对应报告技术基线声明）。
 - AI 生成内容一律先经人工逐行审查与 Tomcat 9 实机运行验证，再纳入仓库；需求边界、业务规则、测试数据语义等业务决策均由人工作出。
 - 配对实验（实验六）中 AI 仅辅助排查搭档项目的部署问题，未改动搭档仓库任何源码。
+- 数据库脚本（`db/init.sql`、`db/upgrade-v1.1.sql`）为实验二、实验三阶段**手工编写**（实验二报告技术基线声明「无 AI 辅助，纯手工编码」），AI 未参与 SQL 脚本编写。
 
 ## 二、技术基线与 AI 输出核查约定
 
@@ -32,6 +33,10 @@
 
 ## 三、逐次使用记录
 
+### 记录 2-1　数据库脚本编写方式说明（实验二/三，无 AI）
+
+`db/init.sql`（DDL + 演示数据）与 `db/upgrade-v1.1.sql`（增量升级）均为实验二、实验三阶段**手工编写**——实验二报告技术基线声明「无 AI 辅助，纯手工编码」，实验三同。AI 仅在实验四能力测试（记录 4-1）中演示过「SQL 生成（DDL 与校验查询）」能力，该测试产物未纳入仓库。
+
 ### 记录 4-1　AI 编程助手安装与能力测试（实验四，2026-10-08）
 
 - **内容**：测试四类能力——①JavaEE8 代码生成（Servlet/Action/DAO 片段）②报错解释（贴异常栈定位原因）③SQL 生成（DDL 与校验查询）④JSP 片段生成（表单与标签）。
@@ -41,8 +46,26 @@
 ### 记录 4-2　AI 代码生成练习与技术基线核对（实验四，2026-10-08）
 
 - **prompt 摘要**：要求 AI 生成一个「受登录保护的接口片段」，明确约束使用 `javax.servlet.*` 与 Tomcat 9 兼容写法。
-- **AI 输出核对**：import 无 `jakarta.*`；无 Tomcat10+ 配置；无 JakartaEE9+ 依赖；web.xml 保持 4.0 schema——**本次练习 AI 输出符合基线**。
-- **处置**：采纳练习产物作为基线核对样例；同时固化第三节核查项 3。
+- **AI 输出核对**：**本次练习 AI 输出符合基线**——逐项核对：import 无 `jakarta.*`；无 Tomcat10+ 配置；无 Spring Boot 3 等 JakartaEE9+ 依赖；web.xml 保持 4.0 schema。
+- **基线核对要点示例**（示意，展示如何约束与核对 AI 输出的命名空间）：
+
+  ```java
+  // ✅ 符合 JavaEE8 / Tomcat 9 基线：javax.* 命名空间
+  import javax.servlet.http.HttpServlet;
+  import javax.servlet.http.HttpServletRequest;
+  import javax.servlet.http.HttpSession;
+  import javax.servlet.annotation.WebServlet;
+
+  // ❌ 出现即拒绝、按 JavaEE8 基线改回：jakarta.*（属 Tomcat 10+ / JakartaEE9+）
+  // import jakarta.servlet.http.HttpServlet;
+  ```
+
+  ```xml
+  <!-- ✅ web.xml 保持 4.0 schema（javax 命名空间），不得升级为 jakarta 侧的 5.0/6.0 -->
+  <web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee" version="4.0">
+  ```
+
+- **处置**：采纳练习产物作为基线核对样例；同时固化第二节核查约定第 3 条（AI 建议升级 Jakarta/Tomcat10 一律拒绝）。
 
 ### 记录 4-3　AI 辅助开发「用户自助注册」功能（实验四，2026-10-08，commit `2bc3488`）
 
