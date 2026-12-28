@@ -30,9 +30,13 @@ Java EE 课程设计项目：Struts 2 + MySQL 的实验设备借用管理 WAR �
 
 ## 数据库
 
-- 库名 `lab_equip`，脚本在 `db/`：
-  - `init.sql`：全量初始化（**会重建整个数据库**，含 v1.1 的 role/image 字段、admin 账号、演示数据及图片路径）；
+- 库名 `lab_equip`，脚本在 `db/`，按场景二选一：
+  - `init.sql`：全量初始化（**会重建整个数据库**，含 v1.1 的 role/image 字段、admin 账号、演示数据及图片路径）。
+    - 何时使用：全新环境首次建库，或想把数据库重置回演示数据时；
+    - 数据影响：脚本先 `DROP DATABASE` 再重建，**已有数据全部清空**。
   - `upgrade-v1.1.sql`：旧库增量升级（不清数据：加 role/image 字段、插 admin、给演示设备补图片路径）。
+    - 何时使用：已按 v1.0 旧脚本建库、库里已有需要保留的数据时；
+    - 数据保留策略：只执行 `ALTER TABLE` 加字段、幂等插入 admin（`WHERE NOT EXISTS`）、按设备名补图片路径，**不清空不删除任何既有数据**；重复执行会报 Duplicate column/entry，忽略即可。
 
 ```bash
 mysql -u root -p --default-character-set=utf8mb4 < db/init.sql
@@ -43,12 +47,18 @@ mysql -u root -p --default-character-set=utf8mb4 < db/upgrade-v1.1.sql
 ## 构建与运行
 
 ```bash
-# 本机 Maven 3.9.9 在 D:\maven\apache-maven-3.9.9\bin\mvn.cmd
+# 完整命令示例（本机 Maven 3.9.9 位于 D:\maven\apache-maven-3.9.9\bin）
+D:\maven\apache-maven-3.9.9\bin\mvn.cmd -DskipTests package
+# Maven 已配置 PATH 时可用通用命令
 mvn -DskipTests package        # 产物 target/labequip.war，访问路径 /labequip/
 ```
 
 - 本机调试：IDEA 配置 Tomcat 9（部署 context `/labequip`）；
 - 服务器部署：把 `labequip.war` 放入 Tomcat `webapps/`（Ubuntu 虚拟机为 `/opt/tomcat/webapps/`）。
+
+## 实验报告
+
+课程实验报告存放在 [`实验报告/`](实验报告/) 目录，共 8 份 docx（实验一～实验八）：环境搭建与 Servlet 基础、MVC 与 JDBC CRUD、会话/过滤器/JSTL/分层重构、AI 辅助编程与正式选题、核心业务闭环与首次外部部署、配对编程与搭档项目部署、双向部署确认与部署加固、GitHub 最终提交与课程总结。
 
 ## 配对部署验证
 
