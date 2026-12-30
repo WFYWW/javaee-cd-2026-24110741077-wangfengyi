@@ -70,6 +70,13 @@ sudo systemctl restart tomcat
 
 ## 6. 部署后验证
 
+### 6.0 健康检查端点（部署成败自动判定）
+
+- **访问路径**：`http://<host>:8080/labequip/health`（免登录，无需任何 Cookie，可直接纳入部署验证脚本）；
+- **正常响应示例**：`{"app":"labequip","status":"ok","db":"UP","userCount":4,"time":"2026-11-17T08:15:10"}`；
+- **数据库不可达时**：`{"app":"labequip","status":"degraded","db":"DOWN","userCount":-1,...}`——应用进程存活但数据库不通的"半故障"状态，用于区分部署成功与半失败；
+- **命令行验证示例**：`curl http://127.0.0.1:8080/labequip/health`，或 PowerShell `(Invoke-WebRequest http://127.0.0.1:18080/labequip/health).Content`（NAT 转发端口按实际替换）。
+
 | 验证点 | 方式 | 预期 |
 | --- | --- | --- |
 | 健康检查 | 浏览器访问 `http://<host>:8080/labequip/health` | `{"app":"labequip","status":"ok","db":"UP","userCount":4,...}` |
