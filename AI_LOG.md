@@ -40,6 +40,19 @@
 ### 记录 4-1　AI 编程助手安装与能力测试（实验四，2026-10-08）
 
 - **内容**：测试四类能力——①JavaEE8 代码生成（Servlet/Action/DAO 片段）②报错解释（贴异常栈定位原因）③SQL 生成（DDL 与校验查询）④JSP 片段生成（表单与标签）。
+- **SQL 生成能力测试样例**（DDL 示意，能力测试演示用，非逐字存档）：
+
+  ```sql
+  -- 当时测试用 DDL：与项目 user 表同风格（自增主键 / NOT NULL / 注释 / 时间戳默认值）
+  CREATE TABLE `t_demo_user` (
+    `id`          INT PRIMARY KEY AUTO_INCREMENT COMMENT '主键',
+    `username`    VARCHAR(50)  NOT NULL UNIQUE  COMMENT '登录名',
+    `password`    VARCHAR(100) NOT NULL         COMMENT '密码',
+    `create_time` DATETIME     DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间'
+  ) COMMENT='能力测试演示表';
+  -- 配套校验查询：SELECT COUNT(*) FROM t_demo_user WHERE username = ?;
+  ```
+
 - **结论**：样板代码与配置生成可靠；业务规则与版本兼容需逐行人工核对。
 - **处置**：形成第二节核查约定，作为后续所有 AI 使用的入口规则。
 
@@ -111,6 +124,11 @@
 | --- | --- | --- |
 | 用 systemd unit 托管 Tomcat（Restart=on-failure + 开机自启） | **有用，采纳** | 已在 Ubuntu VM 落地：`sudo systemctl restart tomcat` 可用，开机自启生效 |
 | Ubuntu `apt install mysql-server` 后默认可用 root 免密登录本机库 | **不适用，否决** | 与本项目需要密码认证（root@localhost + 密码，供 JDBC 连接）冲突：auth_socket 免密反而连不上。依据 `mysql.user` 表 plugin 列实测判断，改用 `ALTER USER` 显式设置 caching_sha2_password 密码 |
+
+**部署问题排查 prompt 摘要**（按实验五记录还原要点，非逐字存档；部署环境为 VirtualBox Ubuntu 24.04 本地等价实现云服务器流程）：
+
+1. 「Ubuntu 24.04 上 Tomcat 9 每次重启都要手动执行 startup.sh，如何用 systemd 托管并开机自启？」→ AI 建议配置 systemd unit（`Restart=on-failure` + `WantedBy=multi-user.target`），已落地：`sudo systemctl restart tomcat` 可用、开机自启生效（对应上表第 1 行采纳）；
+2. 「apt 安装 mysql-server 后 root 可免密登录本机库，JDBC 连接报 Access denied，怎么处理？」→ AI 一度建议沿用 auth_socket 免密（不适用，见上表第 2 行否决）；实测 `SELECT user,host,plugin FROM mysql.user` 的 plugin 列后，改用 `ALTER USER 'root'@'localhost' IDENTIFIED WITH caching_sha2_password BY '***'` 显式设置密码认证解决。
 
 ### 记录 6-1　搭档项目部署：容器命名空间诊断（实验六，2026-10-22）
 
