@@ -37,6 +37,10 @@ Java EE 课程设计项目：Struts 2 + MySQL 的实验设备借用管理 WAR �
   - `upgrade-v1.1.sql`：旧库增量升级（不清数据：加 role/image 字段、插 admin、给演示设备补图片路径）。
     - 何时使用：已按 v1.0 旧脚本建库、库里已有需要保留的数据时；
     - 数据保留策略：只执行 `ALTER TABLE` 加字段、幂等插入 admin（`WHERE NOT EXISTS`）、按设备名补图片路径，**不清空不删除任何既有数据**；重复执行会报 Duplicate column/entry，忽略即可。
+    - 操作步骤（升级前先备份现有数据）：
+      1. 备份：`mysqldump -u root -p lab_equip > lab_equip_backup.sql`；
+      2. 执行升级：`mysql -u root -p --default-character-set=utf8mb4 < db/upgrade-v1.1.sql`；
+      3. 核对：执行脚本末尾自带的验证 SELECT，确认 `user.role` / `equipment.image` 字段与 admin 账号已就位。
 
 ```bash
 mysql -u root -p --default-character-set=utf8mb4 < db/init.sql
@@ -58,7 +62,18 @@ mvn -DskipTests package        # 产物 target/labequip.war，访问路径 /labe
 
 ## 实验报告
 
-课程实验报告存放在 [`实验报告/`](实验报告/) 目录，共 8 份 docx（实验一～实验八）：环境搭建与 Servlet 基础、MVC 与 JDBC CRUD、会话/过滤器/JSTL/分层重构、AI 辅助编程与正式选题、核心业务闭环与首次外部部署、配对编程与搭档项目部署、双向部署确认与部署加固、GitHub 最终提交与课程总结。
+课程实验报告存放在 [`实验报告/`](实验报告/) 目录，共 8 份 docx，与开发阶段的对应关系：
+
+| 报告 | 开发阶段 | 对应仓库产出 |
+| --- | --- | --- |
+| 实验1-JavaEE8开发环境搭建与Servlet基础 | 环境搭建与原生 Servlet 端点 | servlet/HelloServlet.java、excludePattern 放行配置 |
+| 实验2-JSP-Servlet MVC与JDBC CRUD实践 | 设备管理 CRUD 与三层分层 | EquipmentAction / EquipmentDao / equipment-* 页面 |
+| 实验3-会话过滤器JSTL与分层重构 | 登录会话、过滤器链、标签化与公共工具收敛 | LoginInterceptor / EncodingFilter / DBUtil / BaseAction |
+| 实验4-AI辅助编程入门与正式选题 | AI 基线约定 + 用户自助注册功能 | RegisterAction / UserDao.insert / register.jsp（AI_LOG 记录 4-x） |
+| 实验5-核心业务闭环与首次外部部署 | 借用/归还闭环、三条业务规则、Ubuntu 虚拟机部署 | BorrowAction / BorrowRecordDao 事务 / DEPLOY.md |
+| 实验6-配对编程与搭档项目首次部署 | 独立部署搭档项目 music-web（Tomcat 10.1 实例） | 部署验证记录（未合并对方源码） |
+| 实验7-双向部署确认与部署加固 | 双向部署确认、配置外置与健康检查加固 | DBUtil 环境变量 / HealthServlet / 故障分支表 |
+| 实验8-GitHub最终提交与课程总结 | 最终提交、文档齐套与课程总结 | 本仓库最终状态 |
 
 ## 配对部署验证
 
